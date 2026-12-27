@@ -8,24 +8,29 @@ El sitio es estático. Las pruebas utilizan Node.js, Playwright Core y Chrome. P
 npm ci
 npm test
 npm run rutas
-npm run demo -- ../Lo-que-nos-ata-V13.html
-node scripts/demo.cjs ../Galeria-V13.html --galeria
-npm run test:galeria -- ../Galeria-V13.html ../Lo-que-nos-ata-V13.html
-npm run test:browser -- ../Lo-que-nos-ata-V13.html
-npm run test:transiciones -- ../Lo-que-nos-ata-V13.html
-npm run test:audio -- ../Lo-que-nos-ata-V13.html docs/index.html
-npm run test:live -- ../Lo-que-nos-ata-V13.html
+npm run demo -- ../Lo-que-nos-ata-V14.html
+node scripts/demo.cjs ../Galeria-V14.html --galeria
+npm run test:galeria -- ../Galeria-V14.html ../Lo-que-nos-ata-V14.html
+npm run test:browser -- ../Lo-que-nos-ata-V14.html
+npm run test:transiciones -- ../Lo-que-nos-ata-V14.html
+npm run test:audio -- ../Lo-que-nos-ata-V14.html docs/index.html
+npm run test:live -- ../Lo-que-nos-ata-V14.html
 npx playwright-core install webkit
 npm run test:regresos
-ENGINE=webkit npm run test:audio -- ../Lo-que-nos-ata-V13.html docs/index.html
-ENGINE=webkit npm run test:transiciones -- ../Lo-que-nos-ata-V13.html
-ENGINE=webkit npm run test:live -- ../Lo-que-nos-ata-V13.html
-ENGINE=webkit npm run test:fps -- ../Lo-que-nos-ata-V13.html
+npm run test:entrada
+ENGINE=webkit npm run test:audio -- ../Lo-que-nos-ata-V14.html docs/index.html
+ENGINE=webkit npm run test:transiciones -- ../Lo-que-nos-ata-V14.html
+ENGINE=webkit npm run test:live -- ../Lo-que-nos-ata-V14.html
+ENGINE=webkit npm run test:fps -- ../Lo-que-nos-ata-V14.html
 ```
 
 ## Música
 
 La prueba de audio abre la página en silencio, comprueba que *Comenzar* mantiene el silencio, activa el sonido en la portada y confirma que la música continúa al pasar al pueblo. Adelanta la pista a 1,6 segundos del final, espera a que vuelva al inicio por sí sola y comprueba el control de silencio y la reanudación. En la mezcla Web Audio se comprueba también la señal de salida de la canción antes y después del salto. Para comprobar una web servida por HTTP, pasa su URL como argumento a `npm run test:audio --`. Se necesita un servidor que gestione solicitudes de rangos de bytes para adelantar la reproducción de forma fiable en Chrome.
+
+## Portada y decisiones en móvil
+
+`npm run test:entrada` prueba la portada y la primera elección en WebKit y Chrome con interacción táctil, doble densidad de píxeles y movimiento activo a 320 × 568, 390 × 844 y 430 × 932. Revisa cada cuadro durante la apertura para detectar si reaparecen las frases anteriores o se interrumpe la entrada de la pregunta. Comprueba la posición de las fotos, el recorte y las respuestas al alternar rápidamente entre los dos lados, confirmar y volver a elegir. Admite un archivo o una URL después de `--`.
 
 ## Transiciones y regresos
 

@@ -65,6 +65,7 @@ function inlineScript(file) {
 }
 const html = read(standaloneGallery ? "galeria.html" : "index.html")
   .toString()
+  .replace(/<link\s+rel="preload"[^>]*>/g, "")
   .replace('href="lirio.webp"', () => 'href="' + data("lirio.webp") + '"')
   .replace(
     /(?:<link\s+rel="stylesheet"[^>]*>\s*)+/,

@@ -1,5 +1,6 @@
 "use strict";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const portrait = matchMedia("(max-aspect-ratio: 1/1)");
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const ease = (t) => t * t * (3 - 2 * t);
 const state = {
@@ -7,7 +8,6 @@ const state = {
   transition: null,
   age: 0,
   side: null,
-  slipHeight: 0,
   held: false,
   loading: 0,
 };
@@ -101,10 +101,7 @@ function preview(side) {
     return;
   state.side = side;
   const node = state.current.node;
-  node.style.setProperty(
-    "--div",
-    side === null ? "50%" : side ? "var(--less)" : "var(--more)",
-  );
+  node.style.setProperty("--side", side === null ? 0 : side ? -1 : 1);
   node.querySelectorAll(".panel").forEach((panel, i) => {
     panel.classList.toggle("hot", i === side);
     panel.classList.toggle("cold", side !== null && i !== side);
@@ -112,11 +109,12 @@ function preview(side) {
   });
   atmosphere.focus(side);
   hint();
+  if (reduced.matches) environment.measure(state.current);
   environment.render(performance.now(), true);
 }
 function alignPaper(scene) {
   if (scene?.kind === "split") {
-    const slip = find(".slip", scene);
+    const slip = scene.slip;
     scene.node.paperBounds = {
       left: slip.offsetLeft - slip.offsetWidth / 2,
       top: slip.offsetTop,
@@ -195,7 +193,6 @@ function enter(scene, old) {
   animateLines();
   environment.flowers(scene);
   alignPaper(scene);
-  state.slipHeight = node.paperBounds?.height;
   environment.measure(scene);
   environment.render(performance.now(), true);
   if (old) {
@@ -245,8 +242,8 @@ function begin(to, manual = false) {
     : {
         zoom: 1110,
         retreat: 1580,
-        dawn: 830,
-        tear: 880,
+        dawn: 1190,
+        tear: 1040,
         fold: 1650,
         return: 1180,
         flowers: 1320,
@@ -300,7 +297,8 @@ function paint(tr, p) {
   }
   const mist = $("bruma").style;
   const wave = Math.sin(Math.PI * p);
-  if (from.kind !== "encounter") a.transform = `scale(${1 + p * 0.105})`;
+  if (!["encounter", "split", "intro"].includes(from.kind))
+    a.transform = `scale(${1 + p * 0.105})`;
   switch (type) {
     case "zoom":
       a.setProperty("--zoom", p);
@@ -309,13 +307,20 @@ function paint(tr, p) {
       break;
     case "tear": {
       b.opacity = 1;
-      b.setProperty("--appear", part(0.025, 0.26));
-      b.setProperty("--open", part(0.39, 1));
-      a.setProperty("--fade", 1 - part(0, 0.26));
+      b.setProperty("--appear", part(0.06, 0.5));
+      b.setProperty("--open", part(0.14, 0.94));
+      b.setProperty("--labels", part(0.56, 0.99));
+      a.setProperty("--fade", 1 - part(0, 0.24));
       break;
     }
     case "dawn":
-      b.opacity = part(0.05, 0.97);
+      // La leyenda se retira antes de revelar el título. Una única línea
+      // de tiempo permite invertir el gesto sin reiniciar la pregunta.
+      a.setProperty("--fade", 1 - part(0, 0.31));
+      b.opacity = part(0.13, 0.84);
+      b.setProperty("--title-in", part(0.29, 0.72));
+      b.setProperty("--question-in", part(0.5, 0.91));
+      b.setProperty("--start-in", part(0.68, 1));
       break;
     case "retreat":
       a.transform = `scale(${1 - 0.38 * p})`;
@@ -362,8 +367,9 @@ function paint(tr, p) {
   // Ampliar la foto elegida sin recalcular el ancho del texto y de las dos fotos.
   if (tr.chosen) {
     a.setProperty("--fade", 1 - part(0, 0.3));
-    tr.chosen.style.transform = `scale(${1 + part(0, 0.83)})`;
-    b.opacity = part(0.36, 0.94);
+    const zoom = portrait.matches ? 0.56 : 1;
+    tr.chosen.style.transform = `scale(${1 + zoom * part(0.16, 0.93)})`;
+    b.opacity = part(0.29, 0.93);
   }
 }
 function finish(tr) {
@@ -380,9 +386,9 @@ function finish(tr) {
   if (!goal) {
     retire(to);
     to.node.classList.add("preload");
-    const remembered = from.node.style.getPropertyValue("--div");
+    const remembered = from.node.style.getPropertyValue("--side");
     from.node.removeAttribute("style");
-    if (remembered) from.node.style.setProperty("--div", remembered);
+    if (remembered) from.node.style.setProperty("--side", remembered);
     state.transition = null;
     environment.render(performance.now(), true);
     return;
@@ -700,9 +706,18 @@ async function loadAssets() {
     getComputedStyle(el).backgroundImage.slice(5, -2),
   );
   probes.forEach((el) => el.remove());
-  const queue = urls.map((url) => {
+  // El resto del álbum no debe competir con la portada y la primera decisión.
+  const initial = new Set([
+    "sky",
+    "shot-calle",
+    "shot-camino",
+    "shot-familiaCasa",
+    "shot-amigos",
+  ]);
+  const queue = urls.map((url, i) => {
     const image = new Image();
     image.decoding = "async";
+    image.fetchPriority = initial.has(probes[i].className) ? "high" : "low";
     image.src = url;
     decoded.set(url, image);
     return image.decode();

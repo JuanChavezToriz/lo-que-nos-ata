@@ -272,6 +272,13 @@ const url = pathToFileURL(
             preview(i);
             const labels = state.current.node.querySelectorAll(".response"),
               q = bounds(find(".slip h2"));
+            if (
+              innerWidth <= innerHeight &&
+              Math.abs(
+                state.current.node.paperTop - bounds(find(".slip")).top,
+              ) > 2
+            )
+              result.push(["hilo", id, i]);
             const a = bounds(labels[0]),
               b = bounds(labels[1]);
             if (

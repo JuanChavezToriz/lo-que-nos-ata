@@ -215,5 +215,6 @@ function buildScene(kind, id) {
     node,
     lines: node.querySelectorAll(".lines p"),
     film: node.querySelector(".negative"),
+    slip: node.querySelector(".slip"),
   };
 }

@@ -162,9 +162,10 @@ function initializeEnvironment() {
     } else if (kind === "split") {
       if (vertical) {
         a = u * w;
-        b = h * (0.5 + lean * 0.13) + wave * 4;
-        const slip = state.slipHeight || 132;
-        b -= Math.sin(Math.PI * u) ** 0.12 * (slip * 0.5 - 6);
+        // El borde del recorte y el hilo se desplazan juntos incluso si
+        // se cambia de foto a mitad de una previsualización.
+        const top = node.paperTop ?? (h - node.paperBounds.height) / 2;
+        b = top - 3 + wave * 3 + 9 * Math.cos(u * Math.PI * 2);
       } else {
         a = w * (0.5 + lean * 0.15) + wave * 7;
         b = h * u;
@@ -237,9 +238,12 @@ function initializeEnvironment() {
       b + s * (y * 15 + Math.sin(u * 21 + time) * 2),
     ];
   }
-  // Solo se necesitan anclas de pantalla cuando el hilo se ata a las manos.
+  // Leer las anclas una sola vez antes de dibujar los puntos de la hebra.
   function measure(...scenes) {
     for (const scene of scenes) {
+      if (vertical && scene?.kind === "split") {
+        scene.node.paperTop = scene.slip.getBoundingClientRect().top;
+      }
       if (
         scene &&
         (scene.kind === "other" ||
@@ -423,7 +427,6 @@ function initializeEnvironment() {
   addEventListener("resize", () => {
     size();
     measure(state.current, state.transition?.to);
-    state.slipHeight = state.current.node.querySelector(".slip")?.offsetHeight;
     render(performance.now(), true);
   });
   size();

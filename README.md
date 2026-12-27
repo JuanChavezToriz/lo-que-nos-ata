@@ -12,7 +12,7 @@ Un homenaje interactivo a *Silent Hill f* en forma de álbum de fotografías. La
 
 ## Abrir
 
-Abre [docs/index.html](docs/index.html) en el navegador. La carpeta contiene las imágenes, tipografías, música y efectos. También puedes generar un HTML que viaja solo con `npm run demo -- Lo-que-nos-ata-V13.html`. Los dos formatos funcionan sin conexión. El enlace al juego oficial en *Sobre el homenaje* requiere internet.
+Abre [docs/index.html](docs/index.html) en el navegador. La carpeta contiene las imágenes, tipografías, música y efectos. También puedes generar un HTML que viaja solo con `npm run demo -- Lo-que-nos-ata-V14.html`. Los dos formatos funcionan sin conexión. El enlace al juego oficial en *Sobre el homenaje* requiere internet.
 
 Para probar desde un servidor local, ejecuta `python3 -m http.server 8080 --bind 127.0.0.1 --directory docs` y abre [la portada](http://127.0.0.1:8080/). Para probar saltos de tiempo en Chrome conviene usar el HTML autónomo o un servidor con soporte de rangos HTTP. La carpeta `docs/` de `main` incluye `.nojekyll` y rutas relativas, lista para GitHub Pages.
 
@@ -26,7 +26,7 @@ Para probar desde un servidor local, ejecuta `python3 -m http.server 8080 --bind
 
 ## Lo que habita la niebla
 
-Abre la galería con el icono de fotografía junto al sonido. Al cerrar el álbum vuelves al punto donde estabas. También puedes abrir [el álbum por separado](docs/galeria.html) o empaquetarlo con `node scripts/demo.cjs ../Galeria-V13.html --galeria`. Hay 30 imágenes, incluida la muñeca con hilos en *Recuerdos*. Antes del primer desenlace, cuatro imágenes se consultan tras el aviso de *Despedida*. Al completar un recorrido aparecen las 30 juntas en el álbum integrado. La galería independiente conserva el aviso. Toca una foto para ampliarla. Cambia de imagen con las flechas o deslizando en horizontal. Las ilustraciones y el recorrido funcionan sin conexión. Los enlaces a las nueve capturas de Steam y a los diseños de las criaturas necesitan internet.
+Abre la galería con el icono de fotografía junto al sonido. Al cerrar el álbum vuelves al punto donde estabas. También puedes abrir [el álbum por separado](docs/galeria.html) o empaquetarlo con `node scripts/demo.cjs ../Galeria-V14.html --galeria`. Hay 30 imágenes, incluida la muñeca con hilos en *Recuerdos*. Antes del primer desenlace, cuatro imágenes se consultan tras el aviso de *Despedida*. Al completar un recorrido aparecen las 30 juntas en el álbum integrado. La galería independiente conserva el aviso. Toca una foto para ampliarla. Cambia de imagen con las flechas o deslizando en horizontal. Las ilustraciones y el recorrido funcionan sin conexión. Los enlaces a las nueve capturas de Steam y a los diseños de las criaturas necesitan internet.
 
 En *Hilos del destino* se puede volver a ver la aparición de cada final descubierto. Retroceder desde una aparición permite cambiar la segunda respuesta. Los enlaces entre las decisiones y los monstruos son una interpretación del homenaje. Los cuatro itinerarios atraviesan el santuario, el recuerdo de Junko, el ritual de la máscara, la despedida y la pesadilla. Cambia el sentido de lo que ves según lo que elegiste. Las cuatro lecturas finales son del homenaje.
 

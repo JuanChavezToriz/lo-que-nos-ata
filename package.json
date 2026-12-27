@@ -13,7 +13,8 @@
     "rutas": "node scripts/rutas.cjs",
     "test:fps": "node tests/fluidez.cjs",
     "test:galeria": "node tests/galeria.cjs",
-    "test:regresos": "node tests/regresos.cjs"
+    "test:regresos": "node tests/regresos.cjs",
+    "test:entrada": "node tests/entrada-movil.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.1"
