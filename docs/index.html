@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#efe0c9" />
+    <meta
+      name="description"
+      content="Sigue el hilo rojo de Hinako por Ebisugaoka en un homenaje interactivo a Silent Hill f. Dos decisiones abren cuatro recorridos entre fotografías y recuerdos."
+    />
+    <link rel="icon" type="image/webp" href="lirio.webp" />
+    <title>Lo que nos ata · Homenaje a Silent Hill f</title>
+    <link rel="stylesheet" href="story.css" />
+    <link rel="stylesheet" href="galeria.css" />
+  </head>
+  <body class="dark" data-page="intro">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 32 20">
+        <path d="M1 10h29M21 2l9 8-9 8" />
+      </symbol>
+      <symbol id="mail" viewBox="0 0 28 22">
+        <path d="M1 2h26v18H1zM1 3l13 10L27 3M1 20l10-9m16 9-10-9" />
+      </symbol>
+      <symbol id="cross" viewBox="0 0 24 24">
+        <path d="M4 4l16 16M4 20L20 4" />
+      </symbol>
+      <symbol id="rerun" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 1.5 7M4 3v7h7" />
+      </symbol>
+    </svg>
+    <header>
+      <button
+        id="brand"
+        title="Sobre el homenaje"
+        aria-label="Sobre el homenaje a Silent Hill f"
+      >
+        <svg
+          id="lily"
+          viewBox="0 0 64 72"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M31 71Q36 47 29 38Q17 30 4 43Q5 31 23 32Q5 28 7 15Q10 24 25 26Q12 14 20 6Q17 15 29 21Q26 13 35 2Q30 15 36 21Q48 5 54 13Q47 12 41 26Q58 15 62 25Q54 22 41 33Q56 29 60 41Q50 33 37 38L34 42Q37 57 34 71Z"
+          />
+          <path
+            d="M30 37Q1 28 4 10M33 39Q11 16 14 4M34 36Q22 16 26 3M35 38Q51 25 46 4M33 38Q62 26 59 11M31 38Q11 34 3 51M32 39Q56 34 59 49"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.45"
+          />
+          <circle cx="4" cy="10" r="2" />
+          <circle cx="14" cy="4" r="2" />
+          <circle cx="26" cy="3" r="2" />
+          <circle cx="46" cy="4" r="2" />
+          <circle cx="59" cy="11" r="2" />
+          <circle cx="3" cy="51" r="2" />
+          <circle cx="59" cy="49" r="2" /></svg
+        ><span
+          >Homenaje a<strong>Silent Hill <i>f</i></strong></span
+        >
+      </button>
+      <nav aria-label="Controles">
+        <button
+          id="audio"
+          aria-label="Activar sonido"
+          title="Activar sonido"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 28 24" class="wave" aria-hidden="true">
+            <path d="M2 10v4m6-8v12m6-16v20m6-16v12m6-8v4" />
+            <path class="mute" d="M3 2l22 20" />
+          </svg>
+          <span>Sonido</span>
+        </button>
+        <button
+          class="openGallery"
+          id="gallery"
+          aria-label="Abrir galería"
+          title="Galería"
+          aria-haspopup="dialog"
+          aria-controls="museum"
+        >
+          <svg class="icon" viewBox="0 0 26 26" aria-hidden="true">
+            <path d="M3 7v16h17" />
+            <rect x="6.5" y="3" width="17" height="16.5" rx="1.1" />
+            <circle cx="12" cy="8.5" r="1.7" />
+            <path d="m7 16 4-3.6 3.2 2.5 4.4-5 4.6 5.2" /></svg
+          ><span>Galería</span>
+        </button>
+      </nav>
+    </header>
+    <main id="stage" aria-label="Lo que nos ata"></main>
+    <canvas id="aire" aria-hidden="true"></canvas>
+    <div id="jardin" aria-hidden="true"></div>
+    <div id="bruma" aria-hidden="true"></div>
+    <canvas id="hilo" aria-hidden="true"></canvas>
+    <div id="polvo" aria-hidden="true"></div>
+    <footer>
+      <button id="back" aria-label="Volver a la página anterior" hidden>
+        <svg class="arr"><use href="#arrow" /></svg>
+      </button>
+      <button id="forward" aria-label="Avanzar" hidden>
+        <span></span><svg class="arr"><use href="#arrow" /></svg>
+      </button>
+      <button
+        id="hold"
+        hidden
+        aria-pressed="false"
+        aria-label="Pausar lectura"
+        title="Pausar lectura"
+      >
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+      </button>
+      <span id="hint" role="status" hidden></span>
+    </footer>
+    <template id="front"
+      ><div class="art">
+        <div class="sky"></div>
+        <div class="portrait"><i class="pin"></i></div>
+      </div>
+      <div id="cover">
+        <div class="eyebrow"><span>Japón</span> Ebisugaoka · Años 60</div>
+        <h1 tabindex="-1">
+          Lo que<br />
+          <i
+            >nos ata<svg
+              viewBox="0 0 200 22"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M2 15Q70 -1 189 5L171 6L198 9Q88 7 0 20L19 15Z M30 20Q127 6 187 11Q106 10 30 20"
+              /></svg
+          ></i>
+        </h1>
+
+        <div class="introline">
+          <div class="voice">Hinako se pregunta</div>
+          <p>¿Y si lo que mi familia llama destino no es lo que yo quiero?</p>
+        </div>
+        <button class="primary" id="start">
+          Entrar en la niebla <svg class="arr"><use href="#arrow" /></svg>
+        </button></div
+    ></template>
+    <dialog id="info" aria-labelledby="sobre">
+      <form method="dialog">
+        <button aria-label="Cerrar">
+          <svg class="icon"><use href="#cross" /></svg>
+        </button>
+      </form>
+      <div class="kicker">Sobre el homenaje</div>
+      <h2 id="sobre">Lo que nos ata</h2>
+      <p>
+        En <i>Silent Hill f</i>, la niebla transforma Ebisugaoka, el pueblo
+        donde creció Hinako Shimizu. Este homenaje independiente recorre algunos
+        recuerdos de su diario. Contiene imágenes de terror y referencias a
+        violencia familiar.
+      </p>
+      <p>
+        La pregunta que abre la portada está escrita para este homenaje. Tus
+        decisiones cambian el recuerdo que sigues y la criatura que encuentras.
+        Las ilustraciones recrean enemigos de <i>Silent Hill f</i>. La relación
+        con cada recuerdo y los cuatro desenlaces pertenecen a este homenaje.
+      </p>
+      <p>
+        El hilo rojo suele representar un encuentro escrito en el destino. Aquí
+        también puede tensarse como el hilo de una marioneta. ¿En qué momento un
+        vínculo empieza a dirigir tu vida?
+      </p>
+      <p>
+        Suena <i>The Wet Garden, Corridors of Darkness</i>, de la banda sonora
+        de <i>Silent Hill f</i>.
+      </p>
+      <button class="openGallery">Galería de criaturas y escenas ↗</button>
+      <details class="memories">
+        <summary>La novia y su familia · Contiene revelaciones</summary>
+        <p>
+          Kimie le enseñó a Hinako que la felicidad de una mujer empieza al
+          casarse. También le pidió que escuchara lo que quería. El juego deja
+          abierta la pregunta de cuánto pudo elegir Kimie en su propia vida.
+        </p>
+        <p>
+          Quien cuenta que aceptó un matrimonio arreglado es Junko, la hermana
+          mayor. En otro recuerdo, Kanta reconoce el miedo que le causó a Hinako
+          y le dice que casarse o no es decisión de ella.
+        </p>
+        <p>
+          En el camino al primer final, <i>Coming Home to Roost</i>, los padres
+          mueren a manos de Shiromuku en la pesadilla. Después se habla de un
+          ataque en la ceremonia. El juego deja espacio para interpretar lo que
+          vemos.
+        </p>
+        <p>
+          En el santuario le cosen a Hinako una máscara de zorro. En la
+          despedida aparece una figura distinta, la novia sin rostro. Una
+          lectura posible es que esta figura encarne el miedo de Hinako a
+          desaparecer en el papel de esposa. La despedida se vuelve monstruosa
+          cuando su padre le niega la posibilidad de regresar. Esta lectura
+          reúne recuerdos de distintas partidas.
+        </p>
+      </details>
+      <a
+        href="https://www.konami.com/games/silenthill/f/eu/es/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Conocer el juego original ↗</a
+      >
+    </dialog>
+    <dialog id="atlas" aria-labelledby="destino">
+      <div class="atlasTop">
+        <h2 id="destino" tabindex="-1" autofocus>Hilos del destino</h2>
+        <form method="dialog">
+          <button aria-label="Cerrar" class="close">
+            <svg class="icon"><use href="#cross" /></svg>
+          </button>
+        </form>
+      </div>
+      <div id="mapCount"></div>
+      <button class="openGallery">Galería de criaturas y escenas ↗</button>
+      <div id="board"></div>
+      <div class="mapActions">
+        <button id="resume">Seguir leyendo</button
+        ><button id="home">Portada</button
+        ><button id="settings">Opciones</button>
+      </div>
+      <div id="prefs" hidden>
+        <p>Este navegador solo recuerda las historias que descubriste.</p>
+        <button id="clearMap">Reiniciar el progreso</button>
+        <div id="verify" hidden>
+          ¿Borrar todos los hilos y volver a la portada?
+          <button id="erase">Sí, borrar</button
+          ><button id="cancel">Cancelar</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="museum" aria-label="Galería de criaturas y escenas"></dialog>
+    <audio id="laugh" preload="none" src="risas.wav"></audio>
+    <audio
+      id="music"
+      preload="none"
+      loop
+      src="wet-garden-corridors.mp3"
+    ></audio>
+    <script src="relato.js"></script>
+    <script src="ambiente.js"></script>
+    <script src="origami.js"></script>
+    <script src="escenas.js"></script>
+    <script src="hilo.js"></script>
+    <script src="mapa.js"></script>
+    <script src="galeria.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

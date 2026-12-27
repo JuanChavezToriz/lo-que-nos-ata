@@ -1,0 +1,464 @@
+@font-face {
+  font-family: Novela;
+  src: url(novela.ttf);
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Novela;
+  src: url(carta.ttf);
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(label.ttf);
+  font-weight: 100 900;
+  font-display: swap;
+}
+#museum,
+#detail7 {
+  --paper7: #efe3ce;
+  --rust7: #92251b;
+  --ink7: #231a14;
+  box-sizing: border-box;
+  background-color: var(--paper7);
+  color: var(--ink7);
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font:
+    500 16px DM,
+    sans-serif;
+  touch-action: auto;
+  text-align: left;
+}
+#museum {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(ellipse at 12% 12%, #fff8e37d, transparent 53%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.69' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.2' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply;
+}
+dialog#museum,
+dialog#detail7 {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#museum * {
+  box-sizing: border-box;
+}
+#museum [hidden] {
+  display: none !important;
+}
+#museum button,
+#museum a {
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  gap: 0;
+  min-height: 44px;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  letter-spacing: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+#museum button:focus-visible,
+#museum a:focus-visible {
+  outline: 2px solid #bb4632;
+  outline-offset: 3px;
+}
+#museum button:hover,
+#museum a:hover {
+  color: var(--rust7);
+}
+#museum .folio7 {
+  width: min(90%, 1220px);
+  margin: auto;
+  padding: max(15px, env(safe-area-inset-top)) 0 44px;
+}
+#museum .line7,
+#museum .top7,
+#museum .buttons7 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#museum .line7,
+#museum .top7,
+.ink7 {
+  font:
+    700 clamp(10px, 1.2vw, 13px) DM,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#museum .line7 {
+  min-height: 45px;
+  border-bottom: 1px solid #4532228a;
+}
+#museum #exit7 {
+  text-transform: uppercase;
+}
+#museum .mast7 {
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: space-between;
+  padding: 4.5% 0 3%;
+  isolation: isolate;
+}
+#museum .mast7 svg {
+  width: 110%;
+  height: 50%;
+  position: absolute;
+  left: -5%;
+  bottom: 0;
+  stroke: #aa2618;
+  fill: none;
+  stroke-width: 1.15;
+  z-index: -1;
+}
+#museum .ink7 {
+  background: var(--rust7);
+  color: var(--paper7);
+  display: inline-block;
+  padding: 5px 11px;
+  transform: rotate(-2deg);
+  font-size: 11px;
+}
+#museum h1,
+#museum h2 {
+  font:
+    600 clamp(48px, 8.7vw, 124px)/0.82 Novela,
+    Georgia,
+    serif;
+  letter-spacing: -0.063em;
+  margin: 20px 0 8px;
+  color: var(--ink7);
+}
+#museum h1 i {
+  font-weight: 500;
+  color: var(--rust7);
+  padding-left: 0.75em;
+}
+#museum p {
+  font:
+    500 clamp(20px, 2.05vw, 30px)/1.12 Novela,
+    Georgia,
+    serif;
+  margin: 10px 0;
+  letter-spacing: -0.02em;
+}
+#museum .mast7 p {
+  width: 32%;
+  margin: 0 0 7%;
+  max-width: 328px;
+}
+#museum .mast7 p em {
+  display: block;
+  color: var(--rust7);
+  margin-top: 0.4em;
+}
+#museum .filters7 {
+  position: static;
+  display: flex;
+  gap: 0 2em;
+  flex-wrap: wrap;
+  justify-content: start;
+  align-items: center;
+  border-block: 1px solid #60493473;
+  font:
+    600 14px DM,
+    sans-serif;
+  padding: 5px 0;
+}
+#museum .filters7 button {
+  width: auto;
+  height: auto;
+  font: inherit;
+}
+#museum .filters7 button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  color: var(--rust7);
+}
+#museum .filters7 button:last-child {
+  margin-left: auto;
+}
+#museum #art7 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 52px) 2.9%;
+  padding: 4% 0;
+}
+#museum .print7 {
+  flex-direction: column;
+  background: #faf0dc;
+  box-shadow:
+    0 2px 5px #41291330,
+    1px 6px 18px #41291316;
+  rotate: -1.2deg;
+  padding: 3.6% 3.6% 0;
+}
+#museum .print7:nth-child(2n) {
+  rotate: 1.5deg;
+}
+#museum .print7:nth-child(3n) {
+  rotate: -0.45deg;
+}
+#museum .print7:hover {
+  rotate: 0deg;
+  box-shadow: 0 3px 8px #41291366;
+}
+#museum .print7 img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#museum .print7 span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8%;
+  font:
+    600 italic clamp(21px, 2.3vw, 32px) Novela,
+    Georgia,
+    serif;
+  padding: 0.39em 0.2em 0.5em;
+}
+#museum small {
+  font:
+    700 11px DM,
+    sans-serif;
+  color: var(--rust7);
+}
+#museum .colophon7 {
+  border-top: 1px solid #60493473;
+  padding-top: 18px;
+  font:
+    500 13px/1.6 DM,
+    sans-serif;
+  max-width: 760px;
+}
+#museum #warn7,
+#museum #ref7 {
+  margin: 34px 0;
+  font:
+    500 22px Novela,
+    Georgia,
+    serif;
+}
+#museum #warn7 button {
+  display: block;
+  padding: 0 16px;
+  background: var(--rust7);
+  color: #fff1dd;
+  margin: 18px 0;
+  font:
+    600 14px DM,
+    sans-serif;
+}
+#museum .sources7 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 36px;
+  margin: 32px 0;
+}
+#museum .sources7 a {
+  justify-content: start;
+  gap: 12px;
+  font:
+    600 24px Novela,
+    serif;
+  border-bottom: 1px solid #48372857;
+  text-decoration: none;
+}
+#museum .sources7 span {
+  margin-left: auto;
+  color: var(--rust7);
+}
+#museum #ref7 p a {
+  color: var(--rust7);
+  min-height: 0;
+}
+#museum #detail7 {
+  background: #17130f;
+  color: #f2e5cf;
+}
+#museum .spread7 {
+  display: grid;
+  align-items: center;
+  width: min(100%, 1380px);
+  min-height: 100%;
+  padding: 4vw;
+  grid-template-columns: 62fr 38fr;
+  gap: 4vw;
+  margin: auto;
+}
+#museum #photo7 {
+  display: block;
+  width: 100%;
+  max-height: 87dvh;
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+}
+#museum .text7 {
+  display: grid;
+  align-content: space-between;
+  min-height: min(68dvh, 52vw);
+  gap: 25px;
+}
+#museum #detail7 h2 {
+  font-size: clamp(38px, 5vw, 78px);
+  color: inherit;
+}
+#museum #detail7 p {
+  color: #dcc8b0;
+  margin: 22px 0;
+}
+#museum #detail7 button {
+  font:
+    400 30px DM,
+    sans-serif;
+  width: 46px;
+}
+#museum .buttons7 {
+  border-top: 1px solid #826e61;
+  padding-top: 12px;
+}
+#museum #save7 {
+  font:
+    600 13px DM,
+    sans-serif;
+  text-decoration: none;
+}
+#museum #detail7 :is(button, a):hover {
+  color: #fa836e;
+}
+html:has(#detail7[open]),
+#museum:has(#detail7[open]) {
+  overflow: hidden;
+}
+@media (max-width: 850px) {
+  #museum .filters7 {
+    gap: 0 1.5em;
+    font-size: 13px;
+  }
+  #museum .filters7 button:last-child {
+    margin-left: 0;
+  }
+  #museum #art7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 5%;
+    padding: 26px 0;
+  }
+  #museum .line7 {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  #museum .mast7 {
+    padding: 28px 0 20px;
+  }
+}
+@media (max-width: 630px) {
+  #museum .mast7 {
+    display: block;
+  }
+  #museum .mast7 p {
+    font-size: 19px;
+    width: 100%;
+    margin: 25px 0 0;
+  }
+  #museum h1 {
+    font-size: 15vw;
+  }
+  #museum .mast7 svg {
+    bottom: 36%;
+    height: 28%;
+  }
+  #museum .print7 span {
+    font-size: clamp(17px, 5.2vw, 25px);
+    gap: 6%;
+  }
+  #museum .print7 small {
+    font-size: 10px;
+  }
+  #museum .spread7 {
+    grid-template-columns: 1fr;
+    gap: 0;
+    align-content: center;
+    padding: 5vw;
+  }
+  #museum #photo7 {
+    max-height: 54dvh;
+  }
+  #museum .text7 {
+    min-height: 0;
+    gap: 0;
+  }
+  #museum #detail7 h2 {
+    margin: 6px 0;
+  }
+  #museum #detail7 p {
+    margin: 12px 0 18px;
+  }
+}
+
+#museum #original7 {
+  font:
+    600 13px DM,
+    sans-serif;
+  color: #f5a690;
+  text-decoration: none;
+  text-align: left;
+  justify-content: flex-start;
+}
+#museum #detail7 p {
+  margin-bottom: 5px;
+}
+#museum .colophon7 a {
+  display: inline;
+  min-height: 0;
+}
+#museum .buttons7 {
+  margin-top: 10px;
+}
+@media (max-width: 630px) {
+  #museum #photo7 {
+    max-height: 48dvh;
+  }
+}
+
+dialog#museum .line7 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper7);
+}
+#museum .print7[data-image="lirio"] img {
+  object-fit: contain;
+}
+#museum .print7 span {
+  text-align: left;
+  min-height: 2.1em;
+  padding: 0.25em 0;
+}

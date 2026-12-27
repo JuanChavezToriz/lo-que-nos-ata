@@ -1,0 +1,21 @@
+{
+  "name": "lo-que-nos-ata",
+  "version": "16.0.0",
+  "private": true,
+  "description": "Lo que nos ata · Homenaje interactivo a Silent Hill f",
+  "scripts": {
+    "test": "node tests/recorridos.cjs",
+    "demo": "node scripts/demo.cjs",
+    "test:audio": "node tests/audio.cjs",
+    "test:browser": "node tests/navegacion.cjs",
+    "test:transiciones": "node tests/transiciones.cjs",
+    "test:live": "node tests/continuidad.cjs",
+    "rutas": "node scripts/rutas.cjs",
+    "test:fps": "node tests/fluidez.cjs",
+    "test:galeria": "node tests/galeria.cjs",
+    "test:regresos": "node tests/regresos.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
