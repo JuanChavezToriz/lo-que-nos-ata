@@ -8,20 +8,23 @@ El sitio es estático. Las pruebas utilizan Node.js, Playwright Core y Chrome. P
 npm ci
 npm test
 npm run rutas
-npm run demo -- ../Lo-que-nos-ata-V14.html
-node scripts/demo.cjs ../Galeria-V14.html --galeria
-npm run test:galeria -- ../Galeria-V14.html ../Lo-que-nos-ata-V14.html
-npm run test:browser -- ../Lo-que-nos-ata-V14.html
-npm run test:transiciones -- ../Lo-que-nos-ata-V14.html
-npm run test:audio -- ../Lo-que-nos-ata-V14.html docs/index.html
-npm run test:live -- ../Lo-que-nos-ata-V14.html
+npm run demo -- ../Lo-que-nos-ata-V15.html
+node scripts/demo.cjs ../Galeria-V15.html --galeria
+npm run test:galeria -- ../Galeria-V15.html ../Lo-que-nos-ata-V15.html
+npm run test:browser -- ../Lo-que-nos-ata-V15.html
+npm run test:transiciones -- ../Lo-que-nos-ata-V15.html
+npm run test:audio -- ../Lo-que-nos-ata-V15.html docs/index.html
+npm run test:live -- ../Lo-que-nos-ata-V15.html
 npx playwright-core install webkit
 npm run test:regresos
 npm run test:entrada
-ENGINE=webkit npm run test:audio -- ../Lo-que-nos-ata-V14.html docs/index.html
-ENGINE=webkit npm run test:transiciones -- ../Lo-que-nos-ata-V14.html
-ENGINE=webkit npm run test:live -- ../Lo-que-nos-ata-V14.html
-ENGINE=webkit npm run test:fps -- ../Lo-que-nos-ata-V14.html
+npm run test:carga
+npm run test:pintado
+MOBILE=1 ENGINE=chromium npm run test:regresos
+ENGINE=webkit npm run test:audio -- ../Lo-que-nos-ata-V15.html docs/index.html
+ENGINE=webkit npm run test:transiciones -- ../Lo-que-nos-ata-V15.html
+ENGINE=webkit npm run test:live -- ../Lo-que-nos-ata-V15.html
+ENGINE=webkit npm run test:fps -- ../Lo-que-nos-ata-V15.html
 ```
 
 ## Música
@@ -32,11 +35,17 @@ La prueba de audio abre la página en silencio, comprueba que *Comenzar* mantien
 
 `npm run test:entrada` prueba la portada y la primera elección en WebKit y Chrome con interacción táctil, doble densidad de píxeles y movimiento activo a 320 × 568, 390 × 844 y 430 × 932. Revisa cada cuadro durante la apertura para detectar si reaparecen las frases anteriores o se interrumpe la entrada de la pregunta. Comprueba la posición de las fotos, el recorte y las respuestas al alternar rápidamente entre los dos lados, confirmar y volver a elegir. Admite un archivo o una URL después de `--`.
 
+## Imágenes y fluidez
+
+`npm run test:carga` intercepta las peticiones en Chrome con caché HTTP desactivada. Sirve los archivos locales con demoras de hasta dos segundos y acelera el avance por las 19 escenas de cada ruta. Revisa que la foto anterior se conserve durante la espera y comprueba las imágenes de fondo al entrar y al terminar cada transición. El lector muestra un aviso tras 400 ms y deja avanzar después de seis segundos aunque un recurso no responda.
+
+`npm run test:pintado` recoge imágenes del compositor de Chrome en una ventana de 360 × 650 con densidad 3. Alterna las dos decisiones y vuelve hasta la portada. Busca líneas de alto contraste que recorran más del 32 % del ancho o el 21 % de la altura, salvo los bordes horizontales del papel central. Es una prueba visual aproximada. Las líneas deliberadas del diseño también pueden aparecer en el recuento y un fallo breve puede quedar entre capturas.
+
 ## Transiciones y regresos
 
 La prueba de regresos ejecuta 34 transiciones en Chrome de escritorio a 1440 × 900 y otras 34 en WebKit con pantalla táctil emulada a 390 × 844. Comprueba el regreso desde las dos decisiones, cambios de ruta, la cancelación de un gesto, la pausa durante una consulta del homenaje y el pliegue del zorro. Solo adelanta el intervalo de lectura entre frases. Verifica que los rótulos y la nota no se adelanten al cambio de escena y que cada visita empiece sin selecciones previas.
 
-Para probar únicamente un motor usa `ENGINE=webkit npm run test:regresos` o `ENGINE=chromium npm run test:regresos`. El comando acepta también una URL o la ruta de la copia autónoma después de `--`.
+Para probar únicamente un motor usa `ENGINE=webkit npm run test:regresos` o `ENGINE=chromium npm run test:regresos`. Con `MOBILE=1 ENGINE=chromium` se repite en Chrome táctil a 360 × 650 y densidad 3. El comando acepta también una URL o la ruta de la copia autónoma después de `--`.
 
 La salida indica los intervalos entre llamadas de `requestAnimationFrame` en milisegundos. `p95` es el percentil 95 y `over50` cuenta intervalos mayores a 50 ms. Estos valores dependen del equipo y de su carga. Para comparar revisiones, ejecuta la prueba de forma aislada en la misma máquina.
 

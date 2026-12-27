@@ -31,11 +31,14 @@ function foxArt() {
 }
 function fold(node, t) {
   const art = node.querySelector(".origami");
-  if (!art) return;
+  if (!art || art.progress === t) return;
+  art.progress = t;
   art.style.transform = `rotate(${(1 - t) * -16}deg) scale(${1.16 - t * 0.16})`;
   art.querySelectorAll("polygon").forEach((poly, i) => {
     const [, x, y, u, v, a, b] = faces[i],
       p = clamp((t - i * 0.018) / 0.55);
+    if (poly.progress === p) return;
+    poly.progress = p;
     const axis =
       ((a - x) * (u - x) + (b - y) * (v - y)) / ((u - x) ** 2 + (v - y) ** 2);
     const footX = x + axis * (u - x),

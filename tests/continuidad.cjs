@@ -65,7 +65,7 @@ const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
     await read("intro", 2);
     await p.waitForFunction(() => state.loading === 1);
     await p.evaluate(async () => {
-      if (decoded.size !== stillKeys.length + 2)
+      if (decoded.size !== stillKeys.length + 2 + ids.length)
         throw Error("Hay imágenes duplicadas o sin preparar");
       for (const image of decoded.values())
         if (!image.naturalWidth) throw Error("Falta una imagen");
@@ -105,7 +105,7 @@ const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
       const share = await p
         .locator(sel)
         .evaluate((el) => el.clientHeight / innerHeight);
-      assert(share > 0.59 && share < 0.69, String(share));
+      assert(Math.abs(share - 0.5) < 0.005, String(share));
       await p.tap(sel);
       await arrival(i ? "encounter" : "pass");
     }

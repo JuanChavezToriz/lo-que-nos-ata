@@ -5,6 +5,7 @@ function initializeEnvironment() {
     air = $("aire").getContext("2d"),
     garden = $("jardin");
   const lite =
+    fixedFrames.matches ||
     (navigator.hardwareConcurrency || 8) <= 4 ||
     (navigator.deviceMemory || 8) <= 4;
   document.documentElement.classList.toggle("lightFilm", lite);
@@ -162,12 +163,11 @@ function initializeEnvironment() {
     } else if (kind === "split") {
       if (vertical) {
         a = u * w;
-        // El borde del recorte y el hilo se desplazan juntos incluso si
-        // se cambia de foto a mitad de una previsualización.
+        // El papel solo cambia de posición al cambiar la pantalla o la fuente.
         const top = node.paperTop ?? (h - node.paperBounds.height) / 2;
         b = top - 3 + wave * 3 + 9 * Math.cos(u * Math.PI * 2);
       } else {
-        a = w * (0.5 + lean * 0.15) + wave * 7;
+        a = w * (fixedFrames.matches ? 0.5 : 0.5 + lean * 0.15) + wave * 7;
         b = h * u;
       }
     } else if (kind === "intro") {
@@ -241,9 +241,6 @@ function initializeEnvironment() {
   // Leer las anclas una sola vez antes de dibujar los puntos de la hebra.
   function measure(...scenes) {
     for (const scene of scenes) {
-      if (vertical && scene?.kind === "split") {
-        scene.node.paperTop = scene.slip.getBoundingClientRect().top;
-      }
       if (
         scene &&
         (scene.kind === "other" ||
@@ -406,7 +403,8 @@ function initializeEnvironment() {
     x += (tx - x) * 0.065;
     y += (ty - y) * 0.065;
     lean +=
-      ((state.side === null ? 0 : state.side ? -1 : 1) - lean) *
+      ((fixedFrames.matches || state.side === null ? 0 : state.side ? -1 : 1) -
+        lean) *
       (reduced.matches ? 1 : 0.21);
     const tr = state.transition,
       p = tr?.p || 0;

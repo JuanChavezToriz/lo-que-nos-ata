@@ -274,14 +274,39 @@
     const el = (key) => document.getElementById(key + "7");
     const buttons = Array.from(museum.querySelectorAll("[data-cat]"));
     const grid = el("art"),
-      viewer = el("detail"),
-      photo = el("photo");
-    function show(i) {
+      viewer = el("detail");
+    let photo = el("photo"),
+      request = 0;
+    viewer.addEventListener("close", () => {
+      request++;
+      viewer.removeAttribute("aria-busy");
+    });
+    async function show(i) {
       pos = (i + active.length) % active.length;
       const item = active[pos],
         [key, name, group, note] = item;
-      photo.src = imagePath(key);
-      photo.alt = name;
+      // Conservar foto y pie anteriores hasta que el siguiente par esté listo.
+      const ticket = ++request;
+      const next = new Image();
+      next.id = "photo7";
+      next.alt = name;
+      next.src = imagePath(key);
+      viewer.setAttribute("aria-busy", "true");
+      const opening = !viewer.open;
+      try {
+        await next.decode();
+      } catch {
+        next.alt = "No se pudo cargar la imagen de " + name;
+      }
+      if (
+        ticket !== request ||
+        (inline && !museum.open) ||
+        (!opening && !viewer.open)
+      )
+        return;
+      photo.replaceWith(next);
+      photo = next;
+      viewer.removeAttribute("aria-busy");
       el("title").textContent = name;
       el("count").textContent =
         number(prints.indexOf(item)) + " / " + prints.length + "　·　" + group;
@@ -300,10 +325,11 @@
       } else original.removeAttribute("href");
       el("save").href = photo.src;
       el("save").download = key + ".webp";
-      if (!viewer.open) viewer.showModal();
+      if (opening) viewer.showModal();
       viewer.scrollTop = 0;
     }
     function filter(i, confirmed = false) {
+      request++;
       const category = filters[i];
       el("guide").textContent =
         !i && !complete()
@@ -343,10 +369,11 @@
         show(pos + (e.key === "ArrowRight" ? 1 : -1));
       }
     });
-    photo.ontouchstart = (e) => {
-      start = e.touches.length === 1 ? e.touches[0] : null;
+    viewer.ontouchstart = (e) => {
+      start =
+        e.target === photo && e.touches.length === 1 ? e.touches[0] : null;
     };
-    photo.ontouchend = (e) => {
+    viewer.ontouchend = (e) => {
       const end = e.changedTouches[0];
       if (!start || !end) return;
       const dx = end.clientX - start.clientX;

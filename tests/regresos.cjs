@@ -5,14 +5,19 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const source = process.argv[2] || "docs/index.html";
 async function run(engine) {
-  const mobile = engine === webkit;
-  const browser = await engine.launch(mobile ? {} : { channel: "chrome" });
+  const mobile = engine === webkit || process.env.MOBILE === "1";
+  const browser = await engine.launch(
+    engine === webkit ? {} : { channel: "chrome" },
+  );
   try {
     const p = await browser.newPage({
       isMobile: mobile,
       hasTouch: mobile,
+      deviceScaleFactor: process.env.MOBILE === "1" ? 3 : 1,
       viewport: mobile
-        ? { width: 390, height: 844 }
+        ? process.env.MOBILE === "1"
+          ? { width: 360, height: 650 }
+          : { width: 390, height: 844 }
         : { width: 1440, height: 900 },
       reducedMotion: "no-preference",
     });

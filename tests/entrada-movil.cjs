@@ -61,6 +61,8 @@ async function check(browser, width, height) {
         }
         if (tr?.type === "tear") {
           const pair = find(".pair", tr.to);
+          if (tr.caption && opacity(tr.caption) > 0.05 && opacity(pair) > 0.05)
+            s.faults.add("La pregunta y el recuerdo se superponen");
           if (getComputedStyle(pair).clipPath !== "none")
             s.faults.add("Recorte parcial de fotos");
           const alpha = opacity(pair);
@@ -75,6 +77,11 @@ async function check(browser, width, height) {
           );
           const paper = rect(current.slip);
           const seam = rect(panels[0]).bottom;
+          if (
+            Math.abs(seam - innerHeight / 2) > 1 ||
+            Math.abs(paper.top + paper.height / 2 - innerHeight / 2) > 1
+          )
+            s.faults.add("Se desplazó el centro de la decisión");
           if (
             Math.abs(seam - rect(panels[1]).top) > 2 ||
             Math.abs(seam - paper.top - paper.height / 2) > 3

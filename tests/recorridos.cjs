@@ -6,7 +6,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "../docs", f), "utf8");
 const html = read("index.html"),
   css = read("story.css");
 for (const [, src] of html.matchAll(/<script src="(.*?)"/g))
-  new vm.Script(read(src), { filename: src });
+  new vm.Script(read(src.split("?")[0]), { filename: src });
 const { escenas, pasajes, centro, cierre, finales, ruta, photos, tiempos } =
   vm.runInNewContext(
     read("relato.js") +

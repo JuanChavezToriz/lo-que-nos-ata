@@ -1,6 +1,6 @@
 "use strict";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const portrait = matchMedia("(max-aspect-ratio: 1/1)");
+const fixedFrames = matchMedia("(pointer: coarse), (max-aspect-ratio: 1/1)");
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const ease = (t) => t * t * (3 - 2 * t);
 const state = {
@@ -101,7 +101,8 @@ function preview(side) {
     return;
   state.side = side;
   const node = state.current.node;
-  node.style.setProperty("--side", side === null ? 0 : side ? -1 : 1);
+  if (!fixedFrames.matches)
+    node.style.setProperty("--side", side === null ? 0 : side ? -1 : 1);
   node.querySelectorAll(".panel").forEach((panel, i) => {
     panel.classList.toggle("hot", i === side);
     panel.classList.toggle("cold", side !== null && i !== side);
@@ -115,6 +116,7 @@ function preview(side) {
 function alignPaper(scene) {
   if (scene?.kind === "split") {
     const slip = scene.slip;
+    scene.node.paperTop = slip.offsetTop - slip.offsetHeight / 2;
     scene.node.paperBounds = {
       left: slip.offsetLeft - slip.offsetWidth / 2,
       top: slip.offsetTop,
@@ -151,7 +153,6 @@ function enter(scene, old) {
   hold(false);
   state.transition = null;
   if (old) retire(old);
-  node.classList.remove("preload");
   node.hidden = false;
   node.inert = false;
   node.removeAttribute("style");
@@ -207,7 +208,7 @@ function enter(scene, old) {
       : [next(scene)].filter(Boolean);
   const before = previous(scene);
   if (before) warm.push(before);
-  for (const ahead of warm) ahead.node.classList.add("preload");
+  for (const ahead of warm) assets.prioritize(ahead);
   for (const [key, value] of cache)
     if (value !== scene && !warm.includes(value)) {
       value.node.remove();
@@ -248,7 +249,6 @@ function begin(to, manual = false) {
         return: 1180,
         flowers: 1320,
         fall: 1030,
-        shadow: 1550,
       }[type] || 940;
   const tr = (state.transition = {
     to,
@@ -261,25 +261,33 @@ function begin(to, manual = false) {
     elapsed: 0,
     goal: 1,
   });
+  const pending = assets.prioritize(to, true);
+  if (pending.length) {
+    tr.preparing = true;
+    // Mantener el último plano completo si la red va detrás de la lectura.
+    const hintTimer = setTimeout(() => {
+      if (state.transition === tr) $("waiting").hidden = false;
+    }, 400);
+    const ready = () => {
+      tr.preparing = false;
+      clearTimeout(timer);
+      clearTimeout(hintTimer);
+      if (state.transition === tr) $("waiting").hidden = true;
+    };
+    const timer = setTimeout(ready, 6000);
+    Promise.allSettled(pending).then(ready);
+  }
   document.body.dataset.transition = type;
   document.body.classList.add("moving");
   document.querySelector("header").inert = true;
   document.querySelector("footer").inert = true;
-  to.node.classList.remove("preload");
   to.node.hidden = false;
   to.node.inert = true;
   to.node.style.zIndex = 2;
   alignPaper(to);
+  if (type === "tear") tr.caption = find(".caption", from);
   if (type === "fold" || type === "tear") atmosphere.rustle();
   if (type === "flowers") atmosphere.bloom();
-  if (
-    from.kind === "split" &&
-    state.side !== null &&
-    to.id.length > from.id.length
-  ) {
-    tr.chosen = find(".panel.hot", from);
-    tr.chosen.classList.add("entering");
-  }
   $("bruma").className = type;
   paint(tr, 0);
   return tr;
@@ -290,94 +298,34 @@ function paint(tr, p) {
     a = from.node.style,
     b = to.node.style;
   const part = (start, end) => ease(clamp((p - start) / (end - start)));
-  b.opacity = part(0.24, 0.87);
   if (reduced.matches) {
     b.opacity = p;
     return;
   }
-  const mist = $("bruma").style;
-  const wave = Math.sin(Math.PI * p);
-  if (!["encounter", "split", "intro"].includes(from.kind))
-    a.transform = `scale(${1 + p * 0.105})`;
-  switch (type) {
-    case "zoom":
-      a.setProperty("--zoom", p);
-      b.transform = `scale(${1 + (1 - p) * 0.115})`;
-      mist.opacity = wave * 0.86;
-      break;
-    case "tear": {
-      b.opacity = 1;
-      b.setProperty("--appear", part(0.06, 0.5));
-      b.setProperty("--open", part(0.14, 0.94));
-      b.setProperty("--labels", part(0.56, 0.99));
-      a.setProperty("--fade", 1 - part(0, 0.24));
-      break;
-    }
-    case "dawn":
-      // La leyenda se retira antes de revelar el título. Una única línea
-      // de tiempo permite invertir el gesto sin reiniciar la pregunta.
-      a.setProperty("--fade", 1 - part(0, 0.31));
-      b.opacity = part(0.13, 0.84);
-      b.setProperty("--title-in", part(0.29, 0.72));
-      b.setProperty("--question-in", part(0.5, 0.91));
-      b.setProperty("--start-in", part(0.68, 1));
-      break;
-    case "retreat":
-      a.transform = `scale(${1 - 0.38 * p})`;
-      b.transform = `scale(${1 + 0.85 * (1 - p)})`;
-      b.transformOrigin = "58% 35%";
-      b.opacity = part(0.12, 0.81);
-      break;
-    case "fold": {
-      a.transform = "none";
-      a.setProperty("--shut", part(0, 0.48));
-      b.opacity = part(0.14, 0.53);
-      b.setProperty("--vanish", part(0.66, 0.98));
-      fold(to.node, part(0.12, 0.63));
-      mist.opacity = 0.68 * Math.sin(Math.PI * part(0.52, 1));
-      break;
-    }
-    case "return":
-      a.transform = `scale(${1 - p * 0.42})`;
-
-      b.setProperty("--zoom", (1 - p) * 0.38);
-      b.opacity = part(0.17, 0.93);
-      mist.opacity = wave * 0.55;
-      break;
-    case "ink":
-      mist.transform = `scale(${0.1 + 2.1 * p})`;
-      mist.opacity = wave;
-      break;
-    case "shadow":
-      mist.transform = `translateX(${(p - 0.5) * 90}%)`;
-      mist.opacity = wave * 0.98;
-      break;
-    case "fog":
-    case "fall":
-      mist.opacity = wave * 0.66;
-
-      break;
-    case "flowers":
-      mist.opacity = wave * 0.55;
-      break;
-    case "pull":
-      b.transform = `translateY(${(1 - p) * 6}%) scale(${1.08 - 0.08 * p})`;
-      break;
-  }
-  // Ampliar la foto elegida sin recalcular el ancho del texto y de las dos fotos.
-  if (tr.chosen) {
-    a.setProperty("--fade", 1 - part(0, 0.3));
-    const zoom = portrait.matches ? 0.56 : 1;
-    tr.chosen.style.transform = `scale(${1 + zoom * part(0.16, 0.93)})`;
-    b.opacity = part(0.29, 0.93);
+  // Un fundido reversible sobre el fotograma completo. No escalar ni
+  // desplazar las capas de pantalla completa al avanzar o retroceder.
+  if (type === "dawn" || type === "return") {
+    a.opacity = 1 - part(0, 0.34);
+    b.opacity = part(0.26, 0.96);
+  } else if (type === "fold") {
+    a.setProperty("--shut", part(0, 0.48));
+    b.opacity = part(0.14, 0.53);
+    b.setProperty("--vanish", part(0.66, 0.98));
+    fold(to.node, part(0.12, 0.63));
+    $("bruma").style.opacity = 0.68 * Math.sin(Math.PI * part(0.52, 1));
+  } else {
+    if (tr.caption) tr.caption.style.opacity = 1 - part(0, 0.24);
+    b.opacity = tr.preparing
+      ? 0
+      : 0.004 + 0.996 * part(tr.caption ? 0.22 : 0.02, 0.96);
+    if (!fixedFrames.matches && ["fog", "ink", "flowers"].includes(type))
+      $("bruma").style.opacity = 0.38 * Math.sin(Math.PI * p);
   }
 }
 function finish(tr) {
   const { to, from, goal } = tr;
-  if (tr.chosen) {
-    tr.chosen.classList.remove("entering");
-    tr.chosen.style.removeProperty("transform");
-  }
+  $("waiting").hidden = true;
+  tr.caption?.style.removeProperty("opacity");
   $("bruma").removeAttribute("style");
   delete document.body.dataset.transition;
   document.body.classList.remove("moving");
@@ -385,7 +333,6 @@ function finish(tr) {
   document.querySelector("footer").inert = false;
   if (!goal) {
     retire(to);
-    to.node.classList.add("preload");
     const remembered = from.node.style.getPropertyValue("--side");
     from.node.removeAttribute("style");
     if (remembered) from.node.style.setProperty("--side", remembered);
@@ -420,6 +367,11 @@ function tick(now) {
     // Leer la geometría de las manos antes de cambiar la cámara en este cuadro.
     if ((!state.held || tr) && !reduced.matches)
       environment.measure(state.current, tr?.to);
+    if (tr?.preparing && tr.goal) {
+      if (!state.held) environment.render(now);
+      requestAnimationFrame(tick);
+      return;
+    }
     if (tr?.manual && tr.drag != null) {
       // Suavizar los saltos de la rueda sin perder la distancia real de un gesto rápido.
       const delta = tr.drag - tr.p;
@@ -684,59 +636,115 @@ document.fonts.ready.then(() => {
   environment.render(performance.now(), true);
 });
 const decoded = new Map();
+const assets = loadAssets();
 enter(get("intro"));
 requestAnimationFrame(tick);
-loadAssets();
 if (location.hash === "#mapa") {
   enter(get("home"), state.current);
   openBook("atlas");
 }
 // Resolver de una sola vez las rutas del CSS, incluidas las URL blob del HTML autónomo.
-async function loadAssets() {
-  const probes = ["sky", "bulb", ...stillKeys.map((k) => "shot-" + k)].map(
-    (cls) => {
-      const el = document.createElement("span");
-      el.className = cls;
-      el.hidden = true;
-      return el;
-    },
-  );
+function loadAssets() {
+  const enemies = ids.map((id) => finales[id].encuentro.nombre.toLowerCase());
+  const keys = [
+    "sky",
+    "bulb",
+    ...[...stillKeys, ...enemies].map((k) => "shot-" + k),
+  ];
+  const probes = keys.map((cls) => {
+    const el = document.createElement("span");
+    el.className = cls;
+    el.hidden = true;
+    return el;
+  });
   document.body.append(...probes);
   const urls = probes.map((el) =>
     getComputedStyle(el).backgroundImage.slice(5, -2),
   );
   probes.forEach((el) => el.remove());
-  // El resto del álbum no debe competir con la portada y la primera decisión.
-  const initial = new Set([
-    "sky",
-    "shot-calle",
-    "shot-camino",
-    "shot-familiaCasa",
-    "shot-amigos",
-  ]);
-  const queue = urls.map((url, i) => {
-    const image = new Image();
-    image.decoding = "async";
-    image.fetchPriority = initial.has(probes[i].className) ? "high" : "low";
-    image.src = url;
-    decoded.set(url, image);
-    return image.decode();
-  });
-  queue.push(
-    document.fonts.load("500 30px Novela"),
-    document.fonts.load("italic 500 30px Novela"),
-    document.fonts.load("600 16px DM"),
-  );
-
-  let ready = 0;
+  const fonts = ["500 30px Novela", "italic 500 30px Novela", "600 16px DM"];
+  const jobs = new Map(keys.map((key, i) => [key, { url: urls[i] }]));
+  const queue = [
+    ...new Set([
+      "sky",
+      "shot-calle",
+      "shot-camino",
+      "shot-familiaCasa",
+      "shot-amigos",
+      ...keys,
+    ]),
+  ];
+  let ready = 0,
+    running = 0;
   const completed = () => {
-    state.loading = ++ready / queue.length;
+    state.loading = ++ready / (keys.length + fonts.length);
     if (
+      state.loading === 1 &&
       reduced.matches &&
-      state.current.kind === "intro" &&
-      ready === queue.length
+      state.current.kind === "intro"
     )
       environment.render(performance.now(), true);
   };
-  await Promise.allSettled(queue.map((job) => job.finally(completed)));
+  const typography = Promise.allSettled(
+    fonts.map((font) => document.fonts.load(font).finally(completed)),
+  );
+  function start(key, priority) {
+    const job = jobs.get(key);
+    if (!job.promise) {
+      const image = new Image();
+      image.decoding = "async";
+      image.fetchPriority = priority;
+      image.src = job.url;
+      decoded.set(job.url, image);
+      // Un fallo transitorio de red no deja el resto de la cola detenido.
+      job.promise = image
+        .decode()
+        .catch(() => {
+          image.src = job.url;
+          return image
+            .decode()
+            .catch(() => console.warn("Imagen no disponible", key));
+        })
+        .then(() => {
+          job.done = true;
+          completed();
+        });
+    }
+    return job.promise;
+  }
+  // Dos descargas de fondo como máximo. La escena solicitada puede adelantar la cola.
+  function pump() {
+    while (running < 2 && queue.length) {
+      const key = queue.shift();
+      if (jobs.get(key).promise) continue;
+      running++;
+      start(key, key === "sky" || key === "shot-calle" ? "high" : "low").then(
+        () => {
+          running--;
+          pump();
+        },
+      );
+    }
+  }
+  function prioritize(scene, immediate = false) {
+    const wanted = new Set();
+    if (scene.kind === "home") wanted.add("sky");
+    for (const el of scene.node.querySelectorAll('[class*="shot-"]')) {
+      for (const key of el.classList) if (jobs.has(key)) wanted.add(key);
+    }
+    const pending = [];
+    if (scene.kind === "home" && state.loading !== 1) pending.push(typography);
+    for (const key of wanted) {
+      const job = jobs.get(key);
+      if (job.done) continue;
+      if (immediate) pending.push(start(key, "high"));
+      else if (!job.promise) {
+        queue.splice(queue.indexOf(key), 1);
+        queue.unshift(key);
+      }
+    }
+    return pending;
+  }
+  pump();
+  return { prioritize };
 }

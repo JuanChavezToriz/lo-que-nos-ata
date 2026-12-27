@@ -71,7 +71,7 @@ const html = read(standaloneGallery ? "galeria.html" : "index.html")
     /(?:<link\s+rel="stylesheet"[^>]*>\s*)+/,
     () => init + "<style>" + css + "</style>",
   )
-  .replace(/<script src="([\w./-]+)"><\/script>/g, (_, file) =>
+  .replace(/<script src="([\w./-]+)(?:\?v=\d+)?"><\/script>/g, (_, file) =>
     inlineScript(file),
   )
   .replace(

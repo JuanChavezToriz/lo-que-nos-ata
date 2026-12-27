@@ -63,6 +63,7 @@ const assert = require("node:assert/strict"),
         await count(n);
         await p.tap(".print7");
         for (let j = 0; j < n; j++) {
+          await p.waitForSelector("#detail7[open]:not([aria-busy])");
           await p.locator("#photo7").evaluate((img) => img.decode());
           const [width, name, source] = await p.evaluate(() => [
             document.querySelector("#photo7").naturalWidth,
@@ -75,7 +76,22 @@ const assert = require("node:assert/strict"),
             assert(source.includes(name.toLowerCase() + "_"), source);
             if (j === 2) assert.equal(name, "Corruptor");
           } else assert.equal(source, null);
-          await p.tap("#next7");
+          if (i === 1 && j < 2) {
+            await p.locator("#photo7").evaluate((photo) => {
+              for (const [type, x] of [
+                ["touchstart", 240],
+                ["touchend", 70],
+              ]) {
+                const event = new Event(type, { bubbles: true });
+                const point = { clientX: x, clientY: 180 };
+                Object.assign(event, {
+                  touches: [point],
+                  changedTouches: [point],
+                });
+                photo.dispatchEvent(event);
+              }
+            });
+          } else await p.tap("#next7");
         }
         await p.keyboard.press("Escape");
       }
