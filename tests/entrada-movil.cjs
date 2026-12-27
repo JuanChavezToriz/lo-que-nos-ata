@@ -86,7 +86,17 @@ async function check(browser, width, height) {
             a.top < rect(document.querySelector("header")).bottom - 1 ||
             b.bottom > rect(document.querySelector("footer")).top + 1
           )
-            s.faults.add("Se tapó una respuesta");
+            s.faults.add(
+              "Respuesta fuera de su zona. Márgenes en píxeles " +
+                [
+                  a.top - rect(document.querySelector("header")).bottom,
+                  paper.top - a.bottom,
+                  b.top - paper.bottom,
+                  rect(document.querySelector("footer")).top - b.bottom,
+                ]
+                  .map(Math.round)
+                  .join(", "),
+            );
           if (paper.x < 0 || paper.right > innerWidth + 1)
             s.faults.add("Papel recortado");
         }
